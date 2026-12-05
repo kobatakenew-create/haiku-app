@@ -152,6 +152,16 @@ p[role="status"] {
   background: var(--color-primary-hover);
 }
 
+.auth-card .shared-meeting-output button {
+  color: #52351e;
+  background: #f4d5b2;
+  border-color: #d69f6a;
+}
+
+.auth-card .shared-meeting-output button:hover:not(:disabled) {
+  background: #efc59c;
+}
+
 .auth-card .secondary-button {
   margin-top: 16px;
   color: #30382f;
