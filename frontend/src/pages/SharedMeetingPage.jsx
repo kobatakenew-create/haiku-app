@@ -17,7 +17,7 @@ function MeetingCreateForm({ onCreate, disabled }) {
       <label>句会名<input name="name" required disabled={disabled} /></label>
       <label>兼題<input name="theme" disabled={disabled} /></label>
       <label>開催日<input name="date" type="date" required disabled={disabled} /></label>
-      <button type="submit" disabled={disabled}>句会を作成</button>
+      <button type="submit" disabled={disabled}>次回句の会を作成</button>
     </form>
   );
 }

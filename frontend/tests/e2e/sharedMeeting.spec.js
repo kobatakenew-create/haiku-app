@@ -22,7 +22,7 @@ test("ログアウトのすぐ上にあるボタンで句会を作成できる",
   const meetingSelect = page.getByLabel("投句する句会");
   await meetingSelect.selectOption("1");
   const outputButton = page.getByRole("button", { name: "句会全句PDF", exact: true });
-  const createButton = page.getByRole("button", { name: "句会を作成", exact: true });
+  const createButton = page.getByRole("button", { name: "次回句の会を作成", exact: true });
   const logoutButton = page.getByRole("button", { name: "ログアウト", exact: true });
   const nameInput = page.getByLabel("句会名", { exact: true });
   const controls = [meetingSelect, outputButton, nameInput, createButton, logoutButton];
@@ -34,7 +34,7 @@ test("ログアウトのすぐ上にあるボタンで句会を作成できる",
   expect(outputBox.y + outputBox.height).toBeLessThanOrEqual(nameBox.y);
   expect(nameBox.y + nameBox.height).toBeLessThanOrEqual(createBox.y);
   expect(createBox.y + createBox.height).toBeLessThanOrEqual(logoutBox.y);
-  await expect(page.getByRole("main").getByRole("button").nth(-2)).toHaveText("句会を作成");
+  await expect(page.getByRole("main").getByRole("button").nth(-2)).toHaveText("次回句の会を作成");
 
   await nameInput.fill(newMeeting.name);
   await page.getByLabel("兼題", { exact: true }).fill(newMeeting.theme);
