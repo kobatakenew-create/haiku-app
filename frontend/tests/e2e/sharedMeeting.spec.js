@@ -54,7 +54,8 @@ test("共有用の画面には自分の句だけを表示し、全句はA3印刷
   await expect(editButton).toBeVisible();
   await expect(withdrawButton).toBeVisible();
   const [editBox, withdrawBox] = await Promise.all([editButton.boundingBox(), withdrawButton.boundingBox()]);
-  expect(withdrawBox.y - (editBox.y + editBox.height)).toBeGreaterThanOrEqual(12);
+  expect(Math.abs(withdrawBox.y - editBox.y)).toBeLessThanOrEqual(1);
+  expect(withdrawBox.x - (editBox.x + editBox.width)).toBeGreaterThanOrEqual(12);
 
   const popupEvent = page.waitForEvent("popup");
   await outputButton.click();
