@@ -41,7 +41,7 @@ test("共有用の画面には自分の句だけを表示し、全句はA3印刷
   const outputButton = page.getByRole("button", { name: "句会全句出力" });
   await expect(submitButton).toBeVisible();
   await expect(outputButton).toBeVisible();
-  const outputNote = "参加者の句が全て揃った段階で押してください。";
+  const outputNote = "出力ボタンは、参加者の句が全て揃った段階で押してください。";
   await expect(page.getByText(outputNote, { exact: true })).toBeVisible();
   await expect(outputButton).toHaveAccessibleDescription(outputNote);
   const [submitBox, outputBox] = await Promise.all([submitButton.boundingBox(), outputButton.boundingBox()]);
