@@ -14,10 +14,10 @@ function MeetingCreateForm({ onCreate, disabled }) {
       const form = event.currentTarget;
       onCreate(Object.fromEntries(new FormData(form)), () => form.reset());
     }}>
-      <button type="submit" disabled={disabled}>句会を作成</button>
       <label>句会名<input name="name" required disabled={disabled} /></label>
       <label>兼題<input name="theme" disabled={disabled} /></label>
       <label>開催日<input name="date" type="date" required disabled={disabled} /></label>
+      <button type="submit" disabled={disabled}>句会を作成</button>
     </form>
   );
 }
