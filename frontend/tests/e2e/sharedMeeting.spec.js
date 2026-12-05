@@ -39,7 +39,11 @@ test("共有用の画面には自分の句だけを表示し、全句はA3印刷
 
   const submitButton = page.getByRole("button", { name: "投句", exact: true });
   const outputButton = page.getByRole("button", { name: "句会全句PDF", exact: true });
+  const poemInput = page.getByLabel("俳句", { exact: true });
+  const poemNote = "自分の句は他の作家には見えません。";
   await expect(submitButton).toBeVisible();
+  await expect(page.getByText(poemNote, { exact: true })).toBeVisible();
+  await expect(poemInput).toHaveAccessibleDescription(poemNote);
   await expect(outputButton).toBeVisible();
   const outputNote = "「句会全句PDF」は、参加者の句が全て揃った段階で押してください。";
   const shuffleNote = "全投句後に「句会全句PDF」を押すと全句がシャッフルされて並べられます。";
@@ -51,7 +55,7 @@ test("共有用の画面には自分の句だけを表示し、全句はA3印刷
   const [submitBox, outputBox] = await Promise.all([submitButton.boundingBox(), outputButton.boundingBox()]);
   expect(outputBox.y - (submitBox.y + submitBox.height)).toBeGreaterThanOrEqual(24);
 
-  await page.getByLabel("俳句", { exact: true }).fill("春の海");
+  await poemInput.fill("春の海");
   await submitButton.click();
   await expect(page.getByText("春の海", { exact: true })).toBeVisible();
   await expect(page.getByText("他の人の句")).toHaveCount(0);

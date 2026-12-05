@@ -111,8 +111,9 @@ function MeetingEntries({ meeting, onLoginRequired }) {
       <h2>{meeting.name}</h2>
       <form onSubmit={submit}>
         <label htmlFor="shared-poem">俳句</label>
-        <input id="shared-poem" value={text} required disabled={busy || loading}
+        <input id="shared-poem" aria-describedby="shared-poem-note" value={text} required disabled={busy || loading}
           onChange={(event) => setText(event.target.value)} />
+        <p id="shared-poem-note">自分の句は他の作家には見えません。</p>
         <button type="submit" disabled={busy || loading}>{editing == null ? "投句" : "訂正を保存"}</button>
         {editing != null && <button type="button" disabled={busy} onClick={() => {
           setEditing(null);
