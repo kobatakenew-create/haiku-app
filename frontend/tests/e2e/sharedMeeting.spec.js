@@ -32,6 +32,11 @@ test("共有用の画面には自分の句だけを表示し、全句はA3印刷
   await page.goto("/");
   const meetingSelect = page.getByLabel("投句する句会");
   const selectedTheme = page.locator("#shared-meeting + p");
+  const meetingNameInput = page.getByLabel("句会名", { exact: true });
+  await expect(meetingSelect).toBeVisible();
+  await expect(meetingNameInput).toBeVisible();
+  const [selectBox, createBox] = await Promise.all([meetingSelect.boundingBox(), meetingNameInput.boundingBox()]);
+  expect(selectBox.y + selectBox.height).toBeLessThanOrEqual(createBox.y);
   await meetingSelect.selectOption("2");
   await expect(selectedTheme).toHaveText("兼題：なし");
   await meetingSelect.selectOption("1");
@@ -45,6 +50,7 @@ test("共有用の画面には自分の句だけを表示し、全句はA3印刷
   await expect(page.getByText(poemNote, { exact: true })).toBeVisible();
   await expect(poemInput).toHaveAccessibleDescription(poemNote);
   await expect(outputButton).toBeVisible();
+  await expect(page.getByRole("main").getByRole("button").last()).toHaveText("ログアウト");
   const outputNote = "「句会全句PDF」は、参加者の句が全て揃った段階で押してください。";
   const shuffleNote = "全投句後に「句会全句PDF」を押すと全句がシャッフルされて並べられます。";
   const printNote = "プリントする方が代表で押してください。";

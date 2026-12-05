@@ -137,7 +137,8 @@ p[role="status"] {
   margin-top: 28px;
 }
 
-.shared-meeting-output {
+.shared-meeting-output,
+.shared-meeting-logout {
   margin-top: 2rem;
 }
 

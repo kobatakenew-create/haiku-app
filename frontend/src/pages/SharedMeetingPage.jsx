@@ -188,9 +188,6 @@ export default function SharedMeetingPage({ onLogout, isLoggingOut, logoutError,
     <main className="auth-page">
       <div className="auth-card">
         <h1>句会</h1>
-        <button type="button" onClick={onLogout} disabled={isLoggingOut}>ログアウト</button>
-        {logoutError && <p role="alert">{logoutError}</p>}
-        <MeetingCreateForm onCreate={create} disabled={busy} />
         <label htmlFor="shared-meeting">投句する句会</label>
         <select id="shared-meeting" value={selected}
           onFocus={() => listSharedMeetings().then(setMeetings).catch((failure) => {
@@ -206,6 +203,11 @@ export default function SharedMeetingPage({ onLogout, isLoggingOut, logoutError,
         {meeting && <p>兼題：{meeting.theme || "なし"}</p>}
         {error && <p role="alert">{error}</p>}
         {meeting && <MeetingEntries key={meeting.id} meeting={meeting} onLoginRequired={onLoginRequired} />}
+        <MeetingCreateForm onCreate={create} disabled={busy} />
+        <div className="shared-meeting-logout">
+          {logoutError && <p role="alert">{logoutError}</p>}
+          <button type="button" onClick={onLogout} disabled={isLoggingOut}>ログアウト</button>
+        </div>
       </div>
     </main>
   );
