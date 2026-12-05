@@ -113,7 +113,7 @@ function MeetingEntries({ meeting, onLoginRequired }) {
         <label htmlFor="shared-poem">俳句</label>
         <input id="shared-poem" value={text} required disabled={busy || loading}
           onChange={(event) => setText(event.target.value)} />
-        <button type="submit" disabled={busy || loading}>{editing == null ? "投稿" : "訂正を保存"}</button>
+        <button type="submit" disabled={busy || loading}>{editing == null ? "作句" : "訂正を保存"}</button>
         {editing != null && <button type="button" disabled={busy} onClick={() => {
           setEditing(null);
           setText("");
@@ -129,7 +129,9 @@ function MeetingEntries({ meeting, onLoginRequired }) {
           <button type="button" disabled={busy} onClick={() => withdraw(entry.id)}>取り消し</button>
         </li>)}
       </ul>}
-      <button type="button" disabled={busy} onClick={output}>句会全句出力</button>
+      <div className="shared-meeting-output">
+        <button type="button" disabled={busy} onClick={output}>句会全句出力</button>
+      </div>
       {error && <p role="alert">{error}</p>}
     </section>
   );

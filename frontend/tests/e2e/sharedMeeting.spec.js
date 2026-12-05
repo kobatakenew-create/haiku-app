@@ -25,15 +25,23 @@ test("共有用の画面には自分の句だけを表示し、全句はA3印刷
     },
   }));
 
+  await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/");
   await page.getByLabel("投稿先の句会").selectOption("1");
+  const composeButton = page.getByRole("button", { name: "作句", exact: true });
+  const outputButton = page.getByRole("button", { name: "句会全句出力" });
+  await expect(composeButton).toBeVisible();
+  await expect(outputButton).toBeVisible();
+  const [composeBox, outputBox] = await Promise.all([composeButton.boundingBox(), outputButton.boundingBox()]);
+  expect(outputBox.y - (composeBox.y + composeBox.height)).toBeGreaterThanOrEqual(24);
+
   await page.getByLabel("俳句", { exact: true }).fill("春の海");
-  await page.getByRole("button", { name: "投稿", exact: true }).click();
+  await composeButton.click();
   await expect(page.getByText("春の海", { exact: true })).toBeVisible();
   await expect(page.getByText("他の人の句")).toHaveCount(0);
 
   const popupEvent = page.waitForEvent("popup");
-  await page.getByRole("button", { name: "句会全句出力" }).click();
+  await outputButton.click();
   const printPage = await popupEvent;
   const sheets = printPage.locator(".sheet");
   await expect(sheets).toHaveCount(2);

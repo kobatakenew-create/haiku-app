@@ -137,6 +137,10 @@ p[role="status"] {
   margin-top: 28px;
 }
 
+.shared-meeting-output {
+  margin-top: 2rem;
+}
+
 .auth-card button:hover:not(:disabled) {
   background: var(--color-primary-hover);
 }
