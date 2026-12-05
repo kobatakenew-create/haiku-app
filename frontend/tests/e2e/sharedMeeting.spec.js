@@ -42,8 +42,10 @@ test("共有用の画面には自分の句だけを表示し、全句はA3印刷
   await expect(submitButton).toBeVisible();
   await expect(outputButton).toBeVisible();
   const outputNote = "出力ボタンは、参加者の句が全て揃った段階で押してください。";
+  const shuffleNote = "初回と追加投句の後は、出力ボタンを押すと句をシャッフルします。";
   await expect(page.getByText(outputNote, { exact: true })).toBeVisible();
-  await expect(outputButton).toHaveAccessibleDescription(outputNote);
+  await expect(page.getByText(shuffleNote, { exact: true })).toBeVisible();
+  await expect(outputButton).toHaveAccessibleDescription(`${outputNote} ${shuffleNote}`);
   const [submitBox, outputBox] = await Promise.all([submitButton.boundingBox(), outputButton.boundingBox()]);
   expect(outputBox.y - (submitBox.y + submitBox.height)).toBeGreaterThanOrEqual(24);
 
