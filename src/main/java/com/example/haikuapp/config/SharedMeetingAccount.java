@@ -29,16 +29,38 @@ public class SharedMeetingAccount implements ApplicationRunner {
         if (password.isEmpty()) {
             return;
         }
-        if (!password.matches("[０-９]{4}")) {
-            throw new IllegalStateException("HAIKU_SHARED_PASSWORD must contain four full-width digits");
+        if (!password.matches("[0-9]{4}|[０-９]{4}")) {
+            throw new IllegalStateException("HAIKU_SHARED_PASSWORD must contain four digits of the same width");
         }
 
         User account = users.findByLoginId(LOGIN_ID)
                 .orElseGet(() -> users.save(new User(LOGIN_ID, passwords.hash(password))));
-        if (!LOGIN_ID.equals(account.getLoginId()) || !passwords.matches(password, account.getPasswordHash())) {
+        if (!LOGIN_ID.equals(account.getLoginId()) || !ensurePassword(account)) {
             throw new IllegalStateException("The shared meeting login ID is already in use");
         }
         accountId = account.getUserId();
+    }
+
+    private boolean ensurePassword(User account) {
+        String currentHash = account.getPasswordHash();
+        if (passwords.matches(password, currentHash)) {
+            return true;
+        }
+        if (!password.matches("[0-9]{4}")) {
+            return false;
+        }
+
+        // Only migrate an existing account whose password is still the full-width form of these digits.
+        int[] fullWidthDigits = password.chars().map(digit -> digit + ('０' - '0')).toArray();
+        String fullWidthPassword = new String(fullWidthDigits, 0, fullWidthDigits.length);
+        if (!passwords.matches(fullWidthPassword, currentHash)) {
+            return false;
+        }
+        if (users.replacePasswordHash(account.getUserId(), currentHash, passwords.hash(password)) == 1) {
+            return true;
+        }
+        return users.findById(account.getUserId())
+                .map(updated -> passwords.matches(password, updated.getPasswordHash())).orElse(false);
     }
 
     public boolean permits(Long userId) {
