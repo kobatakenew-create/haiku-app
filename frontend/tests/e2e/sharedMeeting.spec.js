@@ -2,11 +2,14 @@ import { test, expect } from "@playwright/test";
 
 test("共有用の画面には自分の句だけを表示し、全句はA3印刷画面へ出力する", async ({ page }, testInfo) => {
   const meeting = { id: 1, name: "冬の句会", date: "2026-12-05", theme: "外" };
+  const meetingWithoutTheme = { id: 2, name: "次の句会", date: "2026-12-06", theme: null };
   const entries = [];
   await page.route("**/api/session", (route) => route.fulfill({
     json: { userId: 1, loginId: "ya", sharedMeeting: true },
   }));
-  await page.route("**/api/shared-meetings", (route) => route.fulfill({ json: [meeting] }));
+  await page.route("**/api/shared-meetings", (route) => route.fulfill({
+    json: [meeting, meetingWithoutTheme],
+  }));
   await page.route("**/my-entries", (route) => {
     expect(route.request().headers()["x-posting-key"]).toMatch(/^[0-9a-f]{64}$/);
     if (route.request().method() === "POST") {
@@ -27,16 +30,22 @@ test("共有用の画面には自分の句だけを表示し、全句はA3印刷
 
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/");
-  await page.getByLabel("投稿先の句会").selectOption("1");
-  const composeButton = page.getByRole("button", { name: "作句", exact: true });
+  const meetingSelect = page.getByLabel("投句する句会");
+  const selectedTheme = page.locator("#shared-meeting + p");
+  await meetingSelect.selectOption("2");
+  await expect(selectedTheme).toHaveText("兼題：なし");
+  await meetingSelect.selectOption("1");
+  await expect(selectedTheme).toHaveText("兼題：外");
+
+  const submitButton = page.getByRole("button", { name: "投句", exact: true });
   const outputButton = page.getByRole("button", { name: "句会全句出力" });
-  await expect(composeButton).toBeVisible();
+  await expect(submitButton).toBeVisible();
   await expect(outputButton).toBeVisible();
-  const [composeBox, outputBox] = await Promise.all([composeButton.boundingBox(), outputButton.boundingBox()]);
-  expect(outputBox.y - (composeBox.y + composeBox.height)).toBeGreaterThanOrEqual(24);
+  const [submitBox, outputBox] = await Promise.all([submitButton.boundingBox(), outputButton.boundingBox()]);
+  expect(outputBox.y - (submitBox.y + submitBox.height)).toBeGreaterThanOrEqual(24);
 
   await page.getByLabel("俳句", { exact: true }).fill("春の海");
-  await composeButton.click();
+  await submitButton.click();
   await expect(page.getByText("春の海", { exact: true })).toBeVisible();
   await expect(page.getByText("他の人の句")).toHaveCount(0);
 

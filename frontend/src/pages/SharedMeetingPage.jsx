@@ -113,7 +113,7 @@ function MeetingEntries({ meeting, onLoginRequired }) {
         <label htmlFor="shared-poem">俳句</label>
         <input id="shared-poem" value={text} required disabled={busy || loading}
           onChange={(event) => setText(event.target.value)} />
-        <button type="submit" disabled={busy || loading}>{editing == null ? "作句" : "訂正を保存"}</button>
+        <button type="submit" disabled={busy || loading}>{editing == null ? "投句" : "訂正を保存"}</button>
         {editing != null && <button type="button" disabled={busy} onClick={() => {
           setEditing(null);
           setText("");
@@ -178,7 +178,7 @@ export default function SharedMeetingPage({ onLogout, isLoggingOut, logoutError,
         <button type="button" onClick={onLogout} disabled={isLoggingOut}>ログアウト</button>
         {logoutError && <p role="alert">{logoutError}</p>}
         <MeetingCreateForm onCreate={create} disabled={busy} />
-        <label htmlFor="shared-meeting">投稿先の句会</label>
+        <label htmlFor="shared-meeting">投句する句会</label>
         <select id="shared-meeting" value={selected}
           onFocus={() => listSharedMeetings().then(setMeetings).catch((failure) => {
             if (failure.status === 401) onLoginRequired();
@@ -190,6 +190,7 @@ export default function SharedMeetingPage({ onLogout, isLoggingOut, logoutError,
             {item.name}（{item.date}）
           </option>)}
         </select>
+        {meeting && <p>兼題：{meeting.theme || "なし"}</p>}
         {error && <p role="alert">{error}</p>}
         {meeting && <MeetingEntries key={meeting.id} meeting={meeting} onLoginRequired={onLoginRequired} />}
       </div>
