@@ -49,6 +49,13 @@ test("共有用の画面には自分の句だけを表示し、全句はA3印刷
   await expect(page.getByText("春の海", { exact: true })).toBeVisible();
   await expect(page.getByText("他の人の句")).toHaveCount(0);
 
+  const editButton = page.getByRole("button", { name: "訂正", exact: true });
+  const withdrawButton = page.getByRole("button", { name: "取り消し", exact: true });
+  await expect(editButton).toBeVisible();
+  await expect(withdrawButton).toBeVisible();
+  const [editBox, withdrawBox] = await Promise.all([editButton.boundingBox(), withdrawButton.boundingBox()]);
+  expect(withdrawBox.y - (editBox.y + editBox.height)).toBeGreaterThanOrEqual(12);
+
   const popupEvent = page.waitForEvent("popup");
   await outputButton.click();
   const printPage = await popupEvent;

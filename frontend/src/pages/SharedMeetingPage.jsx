@@ -122,11 +122,13 @@ function MeetingEntries({ meeting, onLoginRequired }) {
       {entries.length > 0 && <ul>
         {entries.map((entry) => <li key={entry.id}>
           <span>{entry.text}</span>
-          <button type="button" disabled={busy} onClick={() => {
-            setEditing(entry.id);
-            setText(entry.text);
-          }}>訂正</button>
-          <button type="button" disabled={busy} onClick={() => withdraw(entry.id)}>取り消し</button>
+          <div className="shared-entry-actions">
+            <button type="button" disabled={busy} onClick={() => {
+              setEditing(entry.id);
+              setText(entry.text);
+            }}>訂正</button>
+            <button type="button" disabled={busy} onClick={() => withdraw(entry.id)}>取り消し</button>
+          </div>
         </li>)}
       </ul>}
       <div className="shared-meeting-output">

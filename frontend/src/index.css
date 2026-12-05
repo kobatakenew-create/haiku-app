@@ -141,6 +141,11 @@ p[role="status"] {
   margin-top: 2rem;
 }
 
+.shared-entry-actions {
+  display: grid;
+  gap: 1rem;
+}
+
 .auth-card button:hover:not(:disabled) {
   background: var(--color-primary-hover);
 }
