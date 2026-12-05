@@ -32,11 +32,16 @@ test("共有用の画面には自分の句だけを表示し、全句はA3印刷
   await page.goto("/");
   const meetingSelect = page.getByLabel("投句する句会");
   const selectedTheme = page.locator("#shared-meeting + p");
+  const createButton = page.getByRole("button", { name: "句会を作成", exact: true });
   const meetingNameInput = page.getByLabel("句会名", { exact: true });
   await expect(meetingSelect).toBeVisible();
+  await expect(createButton).toBeVisible();
   await expect(meetingNameInput).toBeVisible();
-  const [selectBox, createBox] = await Promise.all([meetingSelect.boundingBox(), meetingNameInput.boundingBox()]);
+  const [selectBox, createBox, nameBox] = await Promise.all([
+    meetingSelect.boundingBox(), createButton.boundingBox(), meetingNameInput.boundingBox(),
+  ]);
   expect(selectBox.y + selectBox.height).toBeLessThanOrEqual(createBox.y);
+  expect(createBox.y + createBox.height).toBeLessThanOrEqual(nameBox.y);
   await meetingSelect.selectOption("2");
   await expect(selectedTheme).toHaveText("兼題：なし");
   await meetingSelect.selectOption("1");
