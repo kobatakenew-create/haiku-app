@@ -1,5 +1,6 @@
 package com.example.haikuapp.controller;
 
+import com.example.haikuapp.config.SharedMeetingAccount;
 import com.example.haikuapp.service.LoginResult;
 import com.example.haikuapp.service.RememberMeService;
 import com.example.haikuapp.service.UserLoginService;
@@ -16,15 +17,18 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/login")
 public class UserLoginController {
 
+    private final SharedMeetingAccount sharedMeetingAccount;
     private final UserLoginService userLoginService;
     private final RememberMeService rememberMeService;
     private final RememberMeCookie rememberMeCookie;
 
     public UserLoginController(
+            SharedMeetingAccount sharedMeetingAccount,
             UserLoginService userLoginService,
             RememberMeService rememberMeService,
             RememberMeCookie rememberMeCookie
     ) {
+        this.sharedMeetingAccount = sharedMeetingAccount;
         this.userLoginService = userLoginService;
         this.rememberMeService = rememberMeService;
         this.rememberMeCookie = rememberMeCookie;
@@ -57,7 +61,7 @@ public class UserLoginController {
 
         return new UserLoginResponse(
                 result.userId(),
-                result.loginId()
+                result.loginId(), sharedMeetingAccount.permits(result.userId())
         );
     }
 }

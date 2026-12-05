@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
+import SharedMeetingPage from './pages/SharedMeetingPage';
 import HomePage from "./pages/HomePage";
 import HaikuCreatePage from "./pages/HaikuCreatePage";
 import HaikuListPage from "./pages/HaikuListPage";
@@ -196,6 +197,18 @@ function App() {
             </button>
           </section>
         </main>
+      );
+    }
+
+    if (user?.sharedMeeting) {
+      return (
+        <SharedMeetingPage
+          key={user.userId}
+          onLogout={handleLogout}
+          onLoginRequired={handleLoginRequired}
+          logoutError={logoutError}
+          isLoggingOut={isLoggingOut}
+        />
       );
     }
 

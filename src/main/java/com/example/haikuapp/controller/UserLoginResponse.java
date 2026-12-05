@@ -2,6 +2,6 @@ package com.example.haikuapp.controller;
 
 public record UserLoginResponse(
         Long userId,
-        String loginId
+        String loginId, boolean sharedMeeting
 ) {
 }

@@ -43,7 +43,7 @@ public final class HaikuValidator {
         }
     }
 
-    private static void validateText(String text) {
+    public static void validateText(String text) {
         if (text == null || text.isBlank()) {
             throw new InvalidHaikuException("俳句を入力してください");
         }

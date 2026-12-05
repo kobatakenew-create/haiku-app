@@ -1,8 +1,8 @@
-export async function sendRequest(path, method = "GET", body) {
+export async function sendRequest(path, method = "GET", body, headers = {}) {
   const response = await fetch(path, {
     method,
     credentials: "same-origin",
-    headers: body !== undefined ? { "Content-Type": "application/json" } : {},
+    headers: { ...(body !== undefined && { "Content-Type": "application/json" }), ...headers },
     body: body !== undefined ? JSON.stringify(body) : undefined,
   });
 

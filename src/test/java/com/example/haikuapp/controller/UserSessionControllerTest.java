@@ -20,7 +20,7 @@ class UserSessionControllerTest {
     private final HttpServletRequest request = mock(HttpServletRequest.class);
     private final HttpServletResponse response = mock(HttpServletResponse.class);
     private final UserSessionController controller =
-            new UserSessionController(rememberMeService, cookie, loginService);
+            new UserSessionController(mock(com.example.haikuapp.config.SharedMeetingAccount.class), rememberMeService, cookie, loginService);
 
     @Test
     void existingSessionReturnsLoginId() {

@@ -1,5 +1,7 @@
 package com.example.haikuapp.controller;
 
+import com.example.haikuapp.config.SharedMeetingAccount;
+import com.example.haikuapp.service.DuplicateLoginIdException;
 import com.example.haikuapp.service.UserRegistrationService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -21,6 +23,9 @@ public class UserRegistrationController {
     public ResponseEntity<UserRegistrationResponse> register(
             @Valid @RequestBody UserRegistrationRequest request) {
 
+        if (SharedMeetingAccount.LOGIN_ID.equalsIgnoreCase(request.loginId())) {
+            throw new DuplicateLoginIdException();
+        }
         Long userId = userRegistrationService.register(
                 request.loginId(),
                 request.password());

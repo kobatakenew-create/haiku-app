@@ -1,5 +1,6 @@
 package com.example.haikuapp.controller;
 
+import com.example.haikuapp.config.SharedMeetingAccount;
 import com.example.haikuapp.service.LoginResult;
 import com.example.haikuapp.service.RememberMeService;
 import com.example.haikuapp.service.UserLoginService;
@@ -19,15 +20,18 @@ public class UserSessionController {
 
     private final RememberMeService rememberMeService;
     private final RememberMeCookie rememberMeCookie;
+    private final SharedMeetingAccount sharedMeetingAccount;
     private final UserLoginService userLoginService;
 
     public UserSessionController(
+            SharedMeetingAccount sharedMeetingAccount,
             RememberMeService rememberMeService,
             RememberMeCookie rememberMeCookie,
             UserLoginService userLoginService
     ) {
         this.rememberMeService = rememberMeService;
         this.rememberMeCookie = rememberMeCookie;
+        this.sharedMeetingAccount = sharedMeetingAccount;
         this.userLoginService = userLoginService;
     }
 
@@ -70,7 +74,7 @@ public class UserSessionController {
     }
 
     private SessionResponse toResponse(LoginResult user) {
-        return new SessionResponse(user.userId(), user.loginId());
+        return new SessionResponse(user.userId(), user.loginId(), sharedMeetingAccount.permits(user.userId()));
     }
 
     @PostMapping("/api/logout")
@@ -91,6 +95,6 @@ public class UserSessionController {
         return ResponseEntity.noContent().build();
     }
 
-    public record SessionResponse(Long userId, String loginId) {
+    public record SessionResponse(Long userId, String loginId, boolean sharedMeeting) {
     }
 }

@@ -1,0 +1,54 @@
+import { test, expect } from "@playwright/test";
+
+test("共有用の画面には自分の句だけを表示し、全句はA3印刷画面へ出力する", async ({ page }, testInfo) => {
+  const meeting = { id: 1, name: "冬の句会", date: "2026-12-05", theme: "外" };
+  const entries = [];
+  await page.route("**/api/session", (route) => route.fulfill({
+    json: { userId: 1, loginId: "ya", sharedMeeting: true },
+  }));
+  await page.route("**/api/shared-meetings", (route) => route.fulfill({ json: [meeting] }));
+  await page.route("**/my-entries", (route) => {
+    expect(route.request().headers()["x-posting-key"]).toMatch(/^[0-9a-f]{64}$/);
+    if (route.request().method() === "POST") {
+      entries.push({ id: 1, text: route.request().postDataJSON().text });
+      return route.fulfill({ status: 204 });
+    }
+    return route.fulfill({ json: entries });
+  });
+  await page.route("**/1/output", (route) => route.fulfill({
+    json: {
+      meeting,
+      slots: Array.from({ length: 71 }, (_, index) => ({
+        number: index + 1,
+        text: index === 0 ? "他の人の句" : index === 70 ? "春の海" : "春の海ひねもすのたりのたりかな",
+      })),
+    },
+  }));
+
+  await page.goto("/");
+  await page.getByLabel("投稿先の句会").selectOption("1");
+  await page.getByLabel("俳句", { exact: true }).fill("春の海");
+  await page.getByRole("button", { name: "投稿", exact: true }).click();
+  await expect(page.getByText("春の海", { exact: true })).toBeVisible();
+  await expect(page.getByText("他の人の句")).toHaveCount(0);
+
+  const popupEvent = page.waitForEvent("popup");
+  await page.getByRole("button", { name: "句会全句出力" }).click();
+  const printPage = await popupEvent;
+  const sheets = printPage.locator(".sheet");
+  await expect(sheets).toHaveCount(2);
+  await expect(sheets.nth(1).locator(".number").first()).toHaveText("71");
+  await expect(sheets.first().locator(".poem").first()).toHaveText("他の人の句");
+  await expect(sheets.first().locator(".poem").first()).toHaveCSS("writing-mode", "vertical-rl");
+  await expect(sheets.first().locator("aside")).toHaveCSS("writing-mode", "vertical-rl");
+
+  const columns = sheets.first().locator(".row").first().locator(".number").filter({ hasText: /^(1|35)$/ });
+  const [right, left] = await Promise.all([columns.nth(0).boundingBox(), columns.nth(1).boundingBox()]);
+  expect(right.x).toBeGreaterThan(left.x);
+  await printPage.emulateMedia({ media: "print" });
+  await expect(printPage.getByRole("button", { name: "PDF保存・印刷" })).toBeHidden();
+  const pdf = await printPage.pdf({ preferCSSPageSize: true, path: testInfo.outputPath("a3-proof.pdf") });
+  const metadata = pdf.toString("latin1");
+  expect(metadata.match(/\/Type \/Page\b/g)).toHaveLength(2);
+  expect(metadata).toMatch(/\/MediaBox\s*\[0 0 119\d(?:\.\d+)? 84\d(?:\.\d+)?\]/);
+});
