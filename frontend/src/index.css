@@ -153,13 +153,13 @@ p[role="status"] {
 }
 
 .auth-card .shared-meeting-output button {
-  color: #52351e;
-  background: #f4d5b2;
-  border-color: #d69f6a;
+  color: #3b1d18;
+  background: #ef7865;
+  border-color: #bf594a;
 }
 
 .auth-card .shared-meeting-output button:hover:not(:disabled) {
-  background: #efc59c;
+  background: #e36553;
 }
 
 .auth-card .secondary-button {

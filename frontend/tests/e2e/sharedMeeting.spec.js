@@ -55,8 +55,8 @@ test("共有用の画面には自分の句だけを表示し、全句はA3印刷
   await expect(page.getByText(poemNote, { exact: true })).toBeVisible();
   await expect(poemInput).toHaveAccessibleDescription(poemNote);
   await expect(outputButton).toBeVisible();
-  await expect(outputButton).toHaveCSS("background-color", "rgb(244, 213, 178)");
-  await expect(outputButton).toHaveCSS("color", "rgb(82, 53, 30)");
+  await expect(outputButton).toHaveCSS("background-color", "rgb(239, 120, 101)");
+  await expect(outputButton).toHaveCSS("color", "rgb(59, 29, 24)");
   await expect(page.getByRole("main").getByRole("button").last()).toHaveText("ログアウト");
   const outputNote = "「句会全句PDF」は、参加者の句が全て揃った段階で押してください。";
   const shuffleNote = "全投句後に「句会全句PDF」を押すと全句がシャッフルされて並べられます。";
