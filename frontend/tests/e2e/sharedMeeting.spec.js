@@ -42,7 +42,7 @@ test("共有用の画面には自分の句だけを表示し、全句はA3印刷
   await expect(submitButton).toBeVisible();
   await expect(outputButton).toBeVisible();
   const outputNote = "「句会全句PDF」は、参加者の句が全て揃った段階で押してください。";
-  const shuffleNote = "初回と追加投句の後は、「句会全句PDF」を押すと句をシャッフルします。";
+  const shuffleNote = "初回と追加投句後は、「句会全句PDF」を押すと全句がシャッフルされて並べられます。";
   await expect(page.getByText(outputNote, { exact: true })).toBeVisible();
   await expect(page.getByText(shuffleNote, { exact: true })).toBeVisible();
   await expect(outputButton).toHaveAccessibleDescription(`${outputNote} ${shuffleNote}`);

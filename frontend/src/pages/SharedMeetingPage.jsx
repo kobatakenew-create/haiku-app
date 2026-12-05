@@ -133,7 +133,7 @@ function MeetingEntries({ meeting, onLoginRequired }) {
       </ul>}
       <div className="shared-meeting-output">
         <p id="shared-meeting-output-note">「句会全句PDF」は、参加者の句が全て揃った段階で押してください。</p>
-        <p id="shared-meeting-shuffle-note">初回と追加投句の後は、「句会全句PDF」を押すと句をシャッフルします。</p>
+        <p id="shared-meeting-shuffle-note">初回と追加投句後は、「句会全句PDF」を押すと全句がシャッフルされて並べられます。</p>
         <button
           type="button"
           aria-describedby="shared-meeting-output-note shared-meeting-shuffle-note"
