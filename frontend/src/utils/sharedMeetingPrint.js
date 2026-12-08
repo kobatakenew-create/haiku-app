@@ -47,7 +47,7 @@ export function buildSharedMeetingPrintHtml({ meeting, slots }) {
     .column > div { border-bottom: 0.2mm solid; display: grid; place-items: center; min-height: 0; }
     .number { font-size: 10pt; }
     .column .poem { display: block; writing-mode: vertical-rl; text-orientation: mixed; text-align: start;
-      padding: 3mm 2mm 0 0; font-size: 12pt; line-height: 1.5; }
+      padding: 3mm 2mm 0 0; font-size: 14pt; font-weight: 500; line-height: 1.5; }
     .toolbar { padding: 12px; }
     @media print { .toolbar { display: none; } .sheet { margin: 0; } }
   </style></head><body>

@@ -1,4 +1,67 @@
 import { test, expect } from "@playwright/test";
+import { buildSharedMeetingPrintHtml } from "../../src/utils/sharedMeetingPrint.js";
+
+test("選句表の20文字の本文70句が拡大後も上下35枠の内側に収まる", async ({ page }, testInfo) => {
+  const samples = [
+    "春の海ひねもすのたりのたりかな",
+    "冬の月「遠い山路」雪の音、風。",
+    "一二三四五六七八九十１２３４５６７８９０",
+    "𠮷野山春の霞に鐘の音",
+  ];
+  const slots = Array.from({ length: 70 }, (_, index) => ({
+    number: index + 1,
+    text: Array.from(samples[index % samples.length].repeat(2)).slice(0, 20).join(""),
+  }));
+  await page.setContent(buildSharedMeetingPrintHtml({
+    meeting: { name: "冬の句会", date: "2026-12-05", theme: "外" }, slots,
+  }));
+  await page.emulateMedia({ media: "print" });
+  await page.evaluate(() => document.fonts.ready);
+
+  await expect(page.locator(".sheet")).toHaveCount(1);
+  await expect(page.locator(".row")).toHaveCount(2);
+  for (const row of await page.locator(".row").all()) {
+    await expect(row.locator(".poem")).toHaveCount(35);
+  }
+  await expect(page.locator(".poem")).toHaveText(slots.map(({ text }) => text));
+  await expect(page.locator(".number")).toHaveText(slots.map(({ number }) => String(number)));
+
+  const measurements = await page.locator(".poem").evaluateAll((poems) => poems.map((poem) => {
+    const cell = poem.getBoundingClientRect();
+    const range = document.createRange();
+    range.selectNodeContents(poem);
+    const text = range.getBoundingClientRect();
+    const style = getComputedStyle(poem);
+    return {
+      number: poem.parentElement.querySelector(".number").textContent,
+      fontSize: parseFloat(style.fontSize), fontWeight: style.fontWeight,
+      fontFamily: style.fontFamily, writingMode: style.writingMode,
+      cell: { left: cell.left, right: cell.right, top: cell.top, bottom: cell.bottom },
+      text: { left: text.left, right: text.right, top: text.top, bottom: text.bottom },
+      horizontalOverflow: poem.scrollWidth - poem.clientWidth,
+      verticalOverflow: poem.scrollHeight - poem.clientHeight,
+    };
+  }));
+  for (const measurement of measurements) {
+    const { cell, text } = measurement;
+    expect(measurement.fontSize).toBeCloseTo(14 * 96 / 72, 3);
+    expect(measurement.fontWeight).toBe("500");
+    expect(measurement.fontFamily).toBe('"Yu Mincho", "Hiragino Mincho ProN", "Noto Serif CJK JP", "Noto Serif JP", serif');
+    expect(measurement.writingMode).toBe("vertical-rl");
+    expect(text.left, `第${measurement.number}句の左端`).toBeGreaterThanOrEqual(cell.left);
+    expect(text.right, `第${measurement.number}句の右端`).toBeLessThanOrEqual(cell.right);
+    expect(text.top, `第${measurement.number}句の上端`).toBeGreaterThanOrEqual(cell.top);
+    expect(text.bottom, `第${measurement.number}句の下端`).toBeLessThanOrEqual(cell.bottom);
+    expect(measurement.horizontalOverflow).toBeLessThanOrEqual(1);
+    expect(measurement.verticalOverflow).toBeLessThanOrEqual(1);
+  }
+  await expect(page.locator(".number").first()).toHaveCSS("font-size", "13.3333px");
+  await expect(page.locator("aside")).toHaveCSS("font-size", "16px");
+  await expect(page.locator(".labels").first()).toHaveText("選句作");
+  const pdf = await page.pdf({ preferCSSPageSize: true, path: testInfo.outputPath("a3-70-poems-proof.pdf") });
+  expect(pdf.toString("latin1").match(/\/Type \/Page\b/g)).toHaveLength(1);
+  expect(pdf.toString("latin1")).toMatch(/\/MediaBox\s*\[0 0 119\d(?:\.\d+)? 84\d(?:\.\d+)?\]/);
+});
 
 test("ログアウトのすぐ上にあるボタンで句会を作成できる", async ({ page }) => {
   const meetings = [{ id: 1, name: "冬の句会", date: "2026-12-05", theme: "外" }];

@@ -30,3 +30,20 @@ test("取り消し位置は空欄のままにし、作者を印刷しない", ()
   assert.match(html, /"number">2<\/div><div><\/div><div class="poem">&lt;句&gt;<\/div>/);
   assert.doesNotMatch(html, /作者名/);
 });
+
+test("本文だけを14pt・太さ500にし、明朝体と既存の枠・番号・見出しを維持する", () => {
+  const html = buildSharedMeetingPrintHtml({ meeting, slots: slots(70) });
+  const poemStyle = html.match(/\.column \.poem \{([^}]+)\}/)[1];
+  assert.match(poemStyle, /font-size: 14pt; font-weight: 500;/);
+  assert.match(poemStyle, /padding: 3mm 2mm 0 0;/);
+  assert.match(poemStyle, /line-height: 1\.5;/);
+  assert.match(html, /font-family: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif CJK JP", "Noto Serif JP", serif;/);
+  assert.match(html, /width: 400mm; height: 276mm;/);
+  assert.match(html, /grid-template-columns: repeat\(36, minmax\(0, 1fr\)\);\s*height: 138mm;/);
+  assert.match(html, /grid-template-rows: 6mm 14mm 110mm 8mm;/);
+  assert.match(html, /border-left: 0\.2mm solid;/);
+  assert.match(html, /border-bottom: 0\.2mm solid;/);
+  assert.match(html, /\.number \{ font-size: 10pt; \}/);
+  assert.match(html, /aside \{[^}]*font-size: 12pt;/);
+  assert.equal((html.match(/font-weight: 500/g) ?? []).length, 1);
+});
