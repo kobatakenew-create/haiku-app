@@ -17,7 +17,8 @@ function MeetingCreateForm({ onCreate, disabled }) {
       <label>句会名<input name="name" required disabled={disabled} /></label>
       <label>兼題<input name="theme" disabled={disabled} /></label>
       <label>開催日<input name="date" type="date" required disabled={disabled} /></label>
-      <button type="submit" disabled={disabled}>次回句の会を作成</button>
+      <button type="submit" disabled={disabled} aria-describedby="shared-meeting-create-note">次回句会を作成</button>
+      <p id="shared-meeting-create-note">※代表者が作成してください</p>
     </form>
   );
 }
@@ -110,11 +111,11 @@ function MeetingEntries({ meeting, onLoginRequired }) {
     <section>
       <h2>{meeting.name}</h2>
       <form onSubmit={submit}>
-        <label htmlFor="shared-poem">俳句</label>
+        <label htmlFor="shared-poem">②俳句</label>
         <input id="shared-poem" aria-describedby="shared-poem-note" value={text} required disabled={busy || loading}
           onChange={(event) => setText(event.target.value)} />
         <p id="shared-poem-note">自分の句は他の作家には見えません。</p>
-        <button type="submit" disabled={busy || loading}>{editing == null ? "投句" : "訂正を保存"}</button>
+        <button type="submit" disabled={busy || loading}>{editing == null ? "③投句" : "訂正を保存"}</button>
         {editing != null && <button type="button" disabled={busy} onClick={() => {
           setEditing(null);
           setText("");
@@ -188,7 +189,7 @@ export default function SharedMeetingPage({ onLogout, isLoggingOut, logoutError,
     <main className="auth-page">
       <div className="auth-card">
         <h1>句会</h1>
-        <label htmlFor="shared-meeting">投句する句会</label>
+        <label htmlFor="shared-meeting">①投句する句会</label>
         <select id="shared-meeting" value={selected}
           onFocus={() => listSharedMeetings().then(setMeetings).catch((failure) => {
             if (failure.status === 401) onLoginRequired();

@@ -82,22 +82,25 @@ test("ログアウトのすぐ上にあるボタンで句会を作成できる",
 
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/");
-  const meetingSelect = page.getByLabel("投句する句会");
+  const meetingSelect = page.getByLabel("①投句する句会", { exact: true });
   await meetingSelect.selectOption("1");
   const outputButton = page.getByRole("button", { name: "句会全句PDF", exact: true });
-  const createButton = page.getByRole("button", { name: "次回句の会を作成", exact: true });
+  const createButton = page.getByRole("button", { name: "次回句会を作成", exact: true });
+  const createNote = page.getByText("※代表者が作成してください", { exact: true });
   const logoutButton = page.getByRole("button", { name: "ログアウト", exact: true });
   const nameInput = page.getByLabel("句会名", { exact: true });
-  const controls = [meetingSelect, outputButton, nameInput, createButton, logoutButton];
+  const controls = [meetingSelect, outputButton, nameInput, createButton, createNote, logoutButton];
   await Promise.all(controls.map((control) => expect(control).toBeVisible()));
-  const [selectBox, outputBox, nameBox, createBox, logoutBox] = await Promise.all(
+  const [selectBox, outputBox, nameBox, createBox, noteBox, logoutBox] = await Promise.all(
     controls.map((control) => control.boundingBox()),
   );
   expect(selectBox.y + selectBox.height).toBeLessThanOrEqual(outputBox.y);
   expect(outputBox.y + outputBox.height).toBeLessThanOrEqual(nameBox.y);
   expect(nameBox.y + nameBox.height).toBeLessThanOrEqual(createBox.y);
-  expect(createBox.y + createBox.height).toBeLessThanOrEqual(logoutBox.y);
-  await expect(page.getByRole("main").getByRole("button").nth(-2)).toHaveText("次回句の会を作成");
+  expect(createBox.y + createBox.height).toBeLessThanOrEqual(noteBox.y);
+  expect(noteBox.y + noteBox.height).toBeLessThanOrEqual(logoutBox.y);
+  await expect(createButton).toHaveAccessibleDescription("※代表者が作成してください");
+  await expect(page.getByRole("main").getByRole("button").nth(-2)).toHaveText("次回句会を作成");
 
   await nameInput.fill(newMeeting.name);
   await page.getByLabel("兼題", { exact: true }).fill(newMeeting.theme);
@@ -137,20 +140,23 @@ test("共有用の画面には自分の句だけを表示し、全句はA3印刷
 
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/");
-  const meetingSelect = page.getByLabel("投句する句会");
+  const meetingSelect = page.getByLabel("①投句する句会", { exact: true });
   const selectedTheme = page.locator("#shared-meeting + p");
   await meetingSelect.selectOption("2");
   await expect(selectedTheme).toHaveText("兼題：なし");
   await meetingSelect.selectOption("1");
   await expect(selectedTheme).toHaveText("兼題：外");
 
-  const submitButton = page.getByRole("button", { name: "投句", exact: true });
+  const submitButton = page.getByRole("button", { name: "③投句", exact: true });
   const outputButton = page.getByRole("button", { name: "句会全句PDF", exact: true });
-  const poemInput = page.getByLabel("俳句", { exact: true });
+  const poemInput = page.getByLabel("②俳句", { exact: true });
   const poemNote = "自分の句は他の作家には見えません。";
   await expect(submitButton).toBeVisible();
   await expect(page.getByText(poemNote, { exact: true })).toBeVisible();
   await expect(poemInput).toHaveAccessibleDescription(poemNote);
+  await expect(page.getByText("※代表者が作成してください", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "次回句会を作成", exact: true }))
+    .toHaveAccessibleDescription("※代表者が作成してください");
   await expect(outputButton).toBeVisible();
   await expect(outputButton).toHaveCSS("background-color", "rgb(239, 120, 101)");
   await expect(outputButton).toHaveCSS("color", "rgb(59, 29, 24)");
