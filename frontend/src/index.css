@@ -137,6 +137,35 @@ p[role="status"] {
   margin-top: 28px;
 }
 
+.shared-meeting-card {
+  min-width: 0;
+}
+
+.shared-meeting-theme {
+  margin-bottom: 4px;
+}
+
+.auth-card .shared-meeting-entries > h2 {
+  margin-bottom: 8px;
+}
+
+.auth-card label[for="shared-poem"] {
+  margin-top: 4px;
+}
+
+.shared-entry-list {
+  padding-left: 0;
+  list-style: none;
+}
+
+.shared-entry-text {
+  display: block;
+  font-size: 20px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow-x: auto;
+}
+
 .auth-card .shared-meeting-divider {
   margin: 32px 0 8px;
   border: 0;

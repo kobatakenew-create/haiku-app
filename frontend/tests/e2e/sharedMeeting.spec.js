@@ -118,6 +118,83 @@ test("ログアウトのすぐ上にあるボタンで句会を作成できる",
   await expect(nameInput).toHaveValue("");
 });
 
+test("投句済みの句を左に揃えて一行で表示し、長い句も末尾まで読める", async ({ page }) => {
+  const entries = ["雪".repeat(20), "W".repeat(20), "𠮷".repeat(20)]
+    .map((text, index) => ({ id: index + 1, text }));
+  await page.route("**/api/session", (route) => route.fulfill({
+    json: { userId: 1, loginId: "ya", sharedMeeting: true },
+  }));
+  await page.route("**/api/shared-meetings", (route) => route.fulfill({
+    json: [{ id: 1, name: "やく会１月（仮）", date: "2027-01-09", theme: "忘れる" }],
+  }));
+  await page.route("**/my-entries", (route) => route.fulfill({ json: entries }));
+
+  for (const width of [320, 375, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    await page.getByLabel("①投句する句会", { exact: true }).selectOption("1");
+    const poems = page.locator(".shared-entry-text");
+    await expect(poems).toHaveText(entries.map(({ text }) => text));
+    await page.evaluate(() => document.fonts.ready);
+    const typography = await poems.evaluateAll((elements) => elements.map((element) => {
+      const box = element.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      const textBox = range.getBoundingClientRect();
+      const css = getComputedStyle(element);
+      const actions = element.parentElement.querySelector(".shared-entry-actions").getBoundingClientRect();
+      element.scrollLeft = element.scrollWidth;
+      const text = element.firstChild;
+      const lastCharacter = Array.from(text.textContent).at(-1);
+      range.setStart(text, text.length - lastCharacter.length);
+      range.setEnd(text, text.length);
+      const lastCharacterBox = range.getBoundingClientRect();
+      const lastCharacterLeft = lastCharacterBox.left;
+      const lastCharacterRight = lastCharacterBox.right;
+      element.scrollLeft = 0;
+      return {
+        fontSize: css.fontSize, fontWeight: css.fontWeight, fontFamily: css.fontFamily,
+        whiteSpace: css.whiteSpace, lineHeight: css.lineHeight,
+        left: box.left, right: box.right, bottom: box.bottom,
+        textLeft: textBox.left, textHeight: textBox.height, actionsTop: actions.top,
+        inputLeft: document.querySelector("#shared-poem").getBoundingClientRect().left,
+        lastCharacterLeft, lastCharacterRight,
+      };
+    }));
+    for (const poem of typography) {
+      expect(poem.fontSize).toBe("20px");
+      expect(poem.fontWeight).toBe("600");
+      expect(poem.fontFamily).toBe('"Yu Gothic", Meiryo, sans-serif');
+      expect(poem.whiteSpace).toBe("nowrap");
+      expect(poem.lineHeight).toBe("32px");
+      expect(poem.textHeight).toBeLessThanOrEqual(32);
+      expect(poem.left).toBeCloseTo(poem.inputLeft, 3);
+      expect(poem.textLeft).toBeGreaterThanOrEqual(poem.left - 1);
+      expect(poem.lastCharacterLeft).toBeGreaterThanOrEqual(poem.left - 1);
+      expect(poem.lastCharacterRight).toBeLessThanOrEqual(poem.right + 1);
+      expect(poem.bottom).toBeLessThanOrEqual(poem.actionsTop);
+    }
+    await expect(page.locator(".shared-entry-list")).toHaveCSS("padding-left", "0px");
+    const buttons = page.locator(".shared-entry-actions button");
+    for (const button of await buttons.all()) {
+      await expect(button).toHaveCSS("font-size", "16px");
+      expect((await button.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    }
+    const spacing = await page.evaluate(() => {
+      const theme = document.querySelector(".shared-meeting-theme").getBoundingClientRect();
+      const title = document.querySelector(".shared-meeting-entries > h2").getBoundingClientRect();
+      const label = document.querySelector('label[for="shared-poem"]').getBoundingClientRect();
+      return { themeToTitle: title.top - theme.bottom, titleToLabel: label.top - title.bottom,
+        horizontalOverflow: document.documentElement.scrollWidth > innerWidth };
+    });
+    expect(spacing.themeToTitle).toBe(4);
+    expect(spacing.titleToLabel).toBe(12);
+    expect(spacing.horizontalOverflow).toBe(false);
+    await expect(page.locator(".shared-meeting-entries > h2"))
+      .toHaveCSS("font-family", '"Yu Mincho", "Hiragino Mincho ProN", serif');
+  }
+});
+
 test("共有用の画面には自分の句だけを表示し、全句はA3印刷画面へ出力する", async ({ page }, testInfo) => {
   const meeting = { id: 1, name: "冬の句会", date: "2026-12-05", theme: "外" };
   const meetingWithoutTheme = { id: 2, name: "次の句会", date: "2026-12-06", theme: null };

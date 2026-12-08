@@ -108,7 +108,7 @@ function MeetingEntries({ meeting, onLoginRequired }) {
   }
 
   return (
-    <section>
+    <section className="shared-meeting-entries">
       <h2>{meeting.name}</h2>
       <form onSubmit={submit}>
         <label htmlFor="shared-poem">②俳句</label>
@@ -121,9 +121,9 @@ function MeetingEntries({ meeting, onLoginRequired }) {
           setText("");
         }}>訂正をやめる</button>}
       </form>
-      {entries.length > 0 && <ul>
+      {entries.length > 0 && <ul className="shared-entry-list">
         {entries.map((entry) => <li key={entry.id}>
-          <span>{entry.text}</span>
+          <span className="shared-entry-text">{entry.text}</span>
           <div className="shared-entry-actions">
             <button type="button" disabled={busy} onClick={() => {
               setEditing(entry.id);
@@ -187,7 +187,7 @@ export default function SharedMeetingPage({ onLogout, isLoggingOut, logoutError,
   const meeting = meetings.find(({ id }) => String(id) === selected);
   return (
     <main className="auth-page">
-      <div className="auth-card">
+      <div className="auth-card shared-meeting-card">
         <h1>句会</h1>
         <label htmlFor="shared-meeting">①投句する句会</label>
         <select id="shared-meeting" value={selected}
@@ -201,7 +201,7 @@ export default function SharedMeetingPage({ onLogout, isLoggingOut, logoutError,
             {item.name}（{item.date}）
           </option>)}
         </select>
-        {meeting && <p>兼題：{meeting.theme || "なし"}</p>}
+        {meeting && <p className="shared-meeting-theme">兼題：{meeting.theme || "なし"}</p>}
         {error && <p role="alert">{error}</p>}
         {meeting && <MeetingEntries key={meeting.id} meeting={meeting} onLoginRequired={onLoginRequired} />}
         <hr className="shared-meeting-divider" />
