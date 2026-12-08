@@ -83,19 +83,27 @@ test("ログアウトのすぐ上にあるボタンで句会を作成できる",
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/");
   const meetingSelect = page.getByLabel("①投句する句会", { exact: true });
+  const divider = page.getByRole("separator");
+  const nameInput = page.getByLabel("句会名", { exact: true });
+  await expect(divider).toBeVisible();
+  const [unselectedSelectBox, unselectedDividerBox, unselectedNameBox] = await Promise.all(
+    [meetingSelect, divider, nameInput].map((control) => control.boundingBox()),
+  );
+  expect(unselectedSelectBox.y + unselectedSelectBox.height).toBeLessThanOrEqual(unselectedDividerBox.y);
+  expect(unselectedDividerBox.y + unselectedDividerBox.height).toBeLessThanOrEqual(unselectedNameBox.y);
   await meetingSelect.selectOption("1");
   const outputButton = page.getByRole("button", { name: "句会全句PDF", exact: true });
   const createButton = page.getByRole("button", { name: "次回句会を作成", exact: true });
   const createNote = page.getByText("※代表者が作成してください", { exact: true });
   const logoutButton = page.getByRole("button", { name: "ログアウト", exact: true });
-  const nameInput = page.getByLabel("句会名", { exact: true });
-  const controls = [meetingSelect, outputButton, nameInput, createButton, createNote, logoutButton];
+  const controls = [meetingSelect, outputButton, divider, nameInput, createButton, createNote, logoutButton];
   await Promise.all(controls.map((control) => expect(control).toBeVisible()));
-  const [selectBox, outputBox, nameBox, createBox, noteBox, logoutBox] = await Promise.all(
+  const [selectBox, outputBox, dividerBox, nameBox, createBox, noteBox, logoutBox] = await Promise.all(
     controls.map((control) => control.boundingBox()),
   );
   expect(selectBox.y + selectBox.height).toBeLessThanOrEqual(outputBox.y);
-  expect(outputBox.y + outputBox.height).toBeLessThanOrEqual(nameBox.y);
+  expect(outputBox.y + outputBox.height).toBeLessThanOrEqual(dividerBox.y);
+  expect(dividerBox.y + dividerBox.height).toBeLessThanOrEqual(nameBox.y);
   expect(nameBox.y + nameBox.height).toBeLessThanOrEqual(createBox.y);
   expect(createBox.y + createBox.height).toBeLessThanOrEqual(noteBox.y);
   expect(noteBox.y + noteBox.height).toBeLessThanOrEqual(logoutBox.y);

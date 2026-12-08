@@ -137,6 +137,12 @@ p[role="status"] {
   margin-top: 28px;
 }
 
+.auth-card .shared-meeting-divider {
+  margin: 32px 0 8px;
+  border: 0;
+  border-top: 1px solid var(--color-border);
+}
+
 .shared-meeting-output,
 .shared-meeting-logout {
   margin-top: 2rem;

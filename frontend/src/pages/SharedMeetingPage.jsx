@@ -204,6 +204,7 @@ export default function SharedMeetingPage({ onLogout, isLoggingOut, logoutError,
         {meeting && <p>兼題：{meeting.theme || "なし"}</p>}
         {error && <p role="alert">{error}</p>}
         {meeting && <MeetingEntries key={meeting.id} meeting={meeting} onLoginRequired={onLoginRequired} />}
+        <hr className="shared-meeting-divider" />
         <MeetingCreateForm onCreate={create} disabled={busy} />
         <div className="shared-meeting-logout">
           {logoutError && <p role="alert">{logoutError}</p>}
